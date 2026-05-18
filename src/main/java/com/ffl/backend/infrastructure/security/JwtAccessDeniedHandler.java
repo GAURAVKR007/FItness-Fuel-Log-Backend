@@ -1,16 +1,27 @@
 package com.ffl.backend.infrastructure.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ffl.backend.shared.response.ErrorResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
-public class JwtAccessDeniedHandler implements AccessDeniedHandler {
+@RequiredArgsConstructor
+public class JwtAccessDeniedHandler
+        implements AccessDeniedHandler {
+
+    private final ObjectMapper objectMapper;
 
     @Override
     public void handle(
@@ -19,10 +30,31 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
             AccessDeniedException accessDeniedException
     ) throws IOException, ServletException {
 
-        response.sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Access Denied"
+        ErrorResponse errorResponse =
+                ErrorResponse.builder()
+                        .success(false)
+                        .message("Access denied")
+                        .status(HttpStatus.FORBIDDEN.value())
+                        .timestamp(LocalDateTime.now())
+                        .errors(
+                                List.of(
+                                        "You do not have permission to access this resource"
+                                )
+                        )
+                        .build();
+
+        response.setStatus(
+                HttpServletResponse.SC_FORBIDDEN
+        );
+
+        response.setContentType(
+                MediaType.APPLICATION_JSON_VALUE
+        );
+
+        response.getWriter().write(
+                objectMapper.writeValueAsString(
+                        errorResponse
+                )
         );
     }
-
 }

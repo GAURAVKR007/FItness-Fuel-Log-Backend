@@ -1,10 +1,10 @@
 package com.ffl.backend.users.domain.entity;
 
+import com.ffl.backend.auth.domain.enums.AuthProvider;
 import com.ffl.backend.shared.base.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -27,10 +27,9 @@ public class User extends AuditableEntity {
     private String password;
 
     @Column(nullable = false)
-    private String fullName;
-
-    private LocalDate birthDate;
-
-    @Column(nullable = false)
     private boolean enabled = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AuthProvider authProvider;
 }

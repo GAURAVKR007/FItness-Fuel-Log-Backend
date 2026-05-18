@@ -1,14 +1,22 @@
 package com.ffl.backend.infrastructure.config;
 
+import com.ffl.backend.infrastructure.monitoring.ApiLoggingInterceptor;
 import com.ffl.backend.shared.resolver.CurrentUserArgumentResolver;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
 @Configuration
-public class WebConfig implements WebMvcConfigurer {
+@RequiredArgsConstructor
+public class WebConfig
+        implements WebMvcConfigurer {
+
+    private final ApiLoggingInterceptor
+            apiLoggingInterceptor;
 
     @Override
     public void addArgumentResolvers(
@@ -17,6 +25,16 @@ public class WebConfig implements WebMvcConfigurer {
 
         resolvers.add(
                 new CurrentUserArgumentResolver()
+        );
+    }
+
+    @Override
+    public void addInterceptors(
+            InterceptorRegistry registry
+    ) {
+
+        registry.addInterceptor(
+                apiLoggingInterceptor
         );
     }
 }

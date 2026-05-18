@@ -1,5 +1,6 @@
 package com.ffl.backend.infrastructure.security;
 
+import com.ffl.backend.infrastructure.security.oauth.OAuth2LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,15 @@ public class SecurityConfig {
 
     private final JwtTokenProvider jwtTokenProvider;
 
+    private final OAuth2LoginSuccessHandler
+            oAuth2LoginSuccessHandler;
+
+    private final JwtAuthenticationEntryPoint
+            jwtAuthenticationEntryPoint;
+
+    private final JwtAccessDeniedHandler
+            jwtAccessDeniedHandler;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
 
@@ -28,7 +38,9 @@ public class SecurityConfig {
     ) throws Exception {
 
         JwtAuthenticationFilter jwtAuthenticationFilter =
-                new JwtAuthenticationFilter(jwtTokenProvider);
+                new JwtAuthenticationFilter(
+                        jwtTokenProvider
+                );
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -39,12 +51,29 @@ public class SecurityConfig {
                         )
                 )
 
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(
+                                jwtAuthenticationEntryPoint
+                        )
+                        .accessDeniedHandler(
+                                jwtAccessDeniedHandler
+                        )
+                )
+
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/v1/auth/**"
+                                "/api/v1/auth/**",
+                                "/oauth2/**",
+                                "/login/oauth2/**"
                         ).permitAll()
 
                         .anyRequest().authenticated()
+                )
+
+                .oauth2Login(oauth ->
+                        oauth.successHandler(
+                                oAuth2LoginSuccessHandler
+                        )
                 )
 
                 .addFilterBefore(
